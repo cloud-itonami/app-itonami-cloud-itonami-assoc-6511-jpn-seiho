@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-assoc-6511-jpn-seiho
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.liajseihorulecatalog.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-assoc-6511-jpn-seiho")
+  (:iri-base "https://itonami.cloud/ns/liaj-seiho-rule-catalog#")
+
+  (class :liaj-seiho-rule-catalog/SeihoRegulatoryRule
+    (:extends [:kotoba/Resource])
+    (:implements [:liaj-seiho-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :liaj-seiho-rule-catalog/ruleId)
+    (:required [:liaj-seiho-rule-catalog/ruleId :liaj-seiho-rule-catalog/ruleTitle :liaj-seiho-rule-catalog/ruleCategory :liaj-seiho-rule-catalog/effectiveDate :liaj-seiho-rule-catalog/revisionCount :liaj-seiho-rule-catalog/isActive :liaj-seiho-rule-catalog/ledgerEntryId])
+    (:invariant "A SeihoRegulatoryRule must have at least one SeihoRuleRevision, and the latest published revision determines the current effective state.")
+    (:meaning "governor"))
+
+  (class :liaj-seiho-rule-catalog/SeihoMemberOrganization
+    (:extends [:kotoba/Resource])
+    (:implements [:liaj-seiho-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :liaj-seiho-rule-catalog/memberId)
+    (:required [:liaj-seiho-rule-catalog/memberId :liaj-seiho-rule-catalog/organizationName :liaj-seiho-rule-catalog/membershipTier :liaj-seiho-rule-catalog/joinedDate :liaj-seiho-rule-catalog/complianceScore :liaj-seiho-rule-catalog/isSanctioned])
+    (:invariant "A SeihoComplianceObligation linked to a SeihoMemberOrganization cannot be marked fulfilled before its deadlineDate unless severityLevel is 1")
+    (:meaning "validator"))
+
+  (class :liaj-seiho-rule-catalog/SeihoComplianceObligation
+    (:extends [:kotoba/Resource])
+    (:implements [:liaj-seiho-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :liaj-seiho-rule-catalog/obligationId)
+    (:required [:liaj-seiho-rule-catalog/obligationId :liaj-seiho-rule-catalog/obligationDescription :liaj-seiho-rule-catalog/deadlineDate :liaj-seiho-rule-catalog/isFulfilled :liaj-seiho-rule-catalog/severityLevel :liaj-seiho-rule-catalog/lastVerifiedDate :liaj-seiho-rule-catalog/ruleId :liaj-seiho-rule-catalog/memberId])
+    (:invariant "A SeihoMemberOrganization with isSanctioned=true must have at least one active SeihoSanctionRecord; sanction removal requires expiryDate < n")
+    (:meaning "state-machine"))
+
+  (class :liaj-seiho-rule-catalog/SeihoAuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:liaj-seiho-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :liaj-seiho-rule-catalog/ledgerEntryId)
+    (:required [:liaj-seiho-rule-catalog/ledgerEntryId :liaj-seiho-rule-catalog/eventTimestamp :liaj-seiho-rule-catalog/eventDescription :liaj-seiho-rule-catalog/actorId :liaj-seiho-rule-catalog/isImmutable :liaj-seiho-rule-catalog/verificationHash])
+    (:invariant "Once a SeihoAuditLedgerEntry has isImmutable=true, no subsequent SeihoAuditLedgerEntry may reference it as a predecessor without a new linke")
+    (:meaning "ledger"))
+
+  (class :liaj-seiho-rule-catalog/SeihoRuleRevision
+    (:extends [:kotoba/Resource])
+    (:implements [:liaj-seiho-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :liaj-seiho-rule-catalog/revisionId)
+    (:required [:liaj-seiho-rule-catalog/revisionId :liaj-seiho-rule-catalog/revisionNumber :liaj-seiho-rule-catalog/changeSummary :liaj-seiho-rule-catalog/approvedDate :liaj-seiho-rule-catalog/isPublished :liaj-seiho-rule-catalog/diffLineCount :liaj-seiho-rule-catalog/ruleId])
+    (:invariant "A SeihoRuleRevision cannot have isPublished=true unless approvedDate is set and the parent SeihoRegulatoryRule has isActive=true.")
+    (:meaning "authority"))
+
+  (class :liaj-seiho-rule-catalog/SeihoSanctionRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:liaj-seiho-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :liaj-seiho-rule-catalog/sanctionId)
+    (:required [:liaj-seiho-rule-catalog/sanctionId :liaj-seiho-rule-catalog/sanctionType :liaj-seiho-rule-catalog/imposedDate :liaj-seiho-rule-catalog/expiryDate :liaj-seiho-rule-catalog/violationCount :liaj-seiho-rule-catalog/isAppealable :liaj-seiho-rule-catalog/memberId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A disciplinary sanction imposed on a member organization for rule violations."))
+
+  (relation :liaj-seiho-rule-catalog/ruleImposesObligation
+    (:from :liaj-seiho-rule-catalog/SeihoRegulatoryRule)
+    (:to :liaj-seiho-rule-catalog/SeihoComplianceObligation)
+    (:foreign-key :liaj-seiho-rule-catalog/ruleId))
+
+  (relation :liaj-seiho-rule-catalog/memberSubjectToObligation
+    (:from :liaj-seiho-rule-catalog/SeihoMemberOrganization)
+    (:to :liaj-seiho-rule-catalog/SeihoComplianceObligation)
+    (:foreign-key :liaj-seiho-rule-catalog/memberId))
+
+  (relation :liaj-seiho-rule-catalog/ruleHasRevision
+    (:from :liaj-seiho-rule-catalog/SeihoRegulatoryRule)
+    (:to :liaj-seiho-rule-catalog/SeihoRuleRevision)
+    (:foreign-key :liaj-seiho-rule-catalog/ruleId))
+
+  (relation :liaj-seiho-rule-catalog/memberReceivedSanction
+    (:from :liaj-seiho-rule-catalog/SeihoMemberOrganization)
+    (:to :liaj-seiho-rule-catalog/SeihoSanctionRecord)
+    (:foreign-key :liaj-seiho-rule-catalog/memberId))
+
+  (relation :liaj-seiho-rule-catalog/auditEventReferencesRule
+    (:from :liaj-seiho-rule-catalog/SeihoAuditLedgerEntry)
+    (:to :liaj-seiho-rule-catalog/SeihoRegulatoryRule)
+    (:foreign-key :liaj-seiho-rule-catalog/ledgerEntryId))
+
+  (action :liaj-seiho-rule-catalog/publish-rule-revision
+    (:target :liaj-seiho-rule-catalog/SeihoRuleRevision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Publishes an approved rule revision, making it the current effective version and creating an audit ledger entry."))
+
+  (action :liaj-seiho-rule-catalog/fulfill-compliance-obligation
+    (:target :liaj-seiho-rule-catalog/SeihoComplianceObligation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a compliance obligation as fulfilled and records the verification timestamp."))
+
+  (action :liaj-seiho-rule-catalog/impose-member-sanction
+    (:target :liaj-seiho-rule-catalog/SeihoSanctionRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new sanction record against a member organization and updates their sanctioned status."))
+
+  (action :liaj-seiho-rule-catalog/seal-audit-ledger-entry
+    (:target :liaj-seiho-rule-catalog/SeihoAuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Seals an audit ledger entry as immutable, computing and storing its verification hash."))
+
+  (action :liaj-seiho-rule-catalog/deactivate-regulatory-rule
+    (:target :liaj-seiho-rule-catalog/SeihoRegulatoryRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Deactivates a regulatory rule, marking it as no longer in force and logging the deactivation event."))
+
+)
