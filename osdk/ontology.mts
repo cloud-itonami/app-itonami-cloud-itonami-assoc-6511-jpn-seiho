@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,296 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objSeihoRegulatoryRule = defineObject({
-  apiName: "SeihoRegulatoryRule",
-  displayName: "Seiho Regulatory Rule",
-  pluralDisplayName: "Seiho Regulatory Rules",
-  description: "A self-regulatory rule published by the Life Insurance Association of Japan (LIAJ/Seiho) under ISIC 6511.",
-  primaryKeyPropertyApiName: "ruleId",
-  titlePropertyApiName: "ruleId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objAssoc6511JpnSeihoSchemeEntry = defineObject({
+  apiName: "Assoc6511JpnSeihoSchemeEntry",
+  displayName: "ASSOC-6511-JPN-SEIHO Scheme Entry",
+  pluralDisplayName: "ASSOC-6511-JPN-SEIHO Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ASSOC-6511-JPN-SEIHO).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    ruleId: str(),
-    ruleTitle: str(),
-    ruleCategory: str(),
-    effectiveDate: ts(),
-    revisionCount: int(),
-    isActive: bool(),
-    ledgerEntryId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSeihoMemberOrganization = defineObject({
-  apiName: "SeihoMemberOrganization",
-  displayName: "Seiho Member Organization",
-  pluralDisplayName: "Seiho Member Organizations",
-  description: "A life insurance company or entity that is a member of the Life Insurance Association of Japan.",
-  primaryKeyPropertyApiName: "memberId",
-  titlePropertyApiName: "memberId",
+export const objAssoc6511JpnSeihoConceptNode = defineObject({
+  apiName: "Assoc6511JpnSeihoConceptNode",
+  displayName: "ASSOC-6511-JPN-SEIHO Concept Node",
+  pluralDisplayName: "ASSOC-6511-JPN-SEIHO Concept Nodes",
+  description: "Deterministic classification node implementing oac.ContentAddressedArtifact.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    memberId: str(),
-    organizationName: str(),
-    membershipTier: str(),
-    joinedDate: ts(),
-    complianceScore: dbl(),
-    isSanctioned: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSeihoComplianceObligation = defineObject({
-  apiName: "SeihoComplianceObligation",
-  displayName: "Seiho Compliance Obligation",
-  pluralDisplayName: "Seiho Compliance Obligations",
-  description: "A specific obligation imposed on a member organization by a regulatory rule.",
-  primaryKeyPropertyApiName: "obligationId",
-  titlePropertyApiName: "obligationId",
+export const objAssoc6511JpnSeihoCrosswalkEdge = defineObject({
+  apiName: "Assoc6511JpnSeihoCrosswalkEdge",
+  displayName: "ASSOC-6511-JPN-SEIHO Crosswalk Edge",
+  pluralDisplayName: "ASSOC-6511-JPN-SEIHO Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ASSOC-6511-JPN-SEIHO concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    obligationId: str(),
-    obligationDescription: str(),
-    deadlineDate: ts(),
-    isFulfilled: bool(),
-    severityLevel: int(),
-    lastVerifiedDate: ts(),
-    ruleId: str(),
-    memberId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSeihoAuditLedgerEntry = defineObject({
-  apiName: "SeihoAuditLedgerEntry",
-  displayName: "Seiho Audit Ledger Entry",
-  pluralDisplayName: "Seiho Audit Ledger Entrys",
-  description: "An immutable audit record documenting a compliance event or rule change.",
-  primaryKeyPropertyApiName: "ledgerEntryId",
-  titlePropertyApiName: "ledgerEntryId",
+export const objAssoc6511JpnSeihoReceipt = defineObject({
+  apiName: "Assoc6511JpnSeihoReceipt",
+  displayName: "ASSOC-6511-JPN-SEIHO Yataverse Receipt",
+  pluralDisplayName: "ASSOC-6511-JPN-SEIHO Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ASSOC-6511-JPN-SEIHO.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    ledgerEntryId: str(),
-    eventTimestamp: ts(),
-    eventDescription: str(),
-    actorId: str(),
-    isImmutable: bool(),
-    verificationHash: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSeihoRuleRevision = defineObject({
-  apiName: "SeihoRuleRevision",
-  displayName: "Seiho Rule Revision",
-  pluralDisplayName: "Seiho Rule Revisions",
-  description: "A specific revision of a regulatory rule, tracking changes and approval history.",
-  primaryKeyPropertyApiName: "revisionId",
-  titlePropertyApiName: "revisionId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    revisionId: str(),
-    revisionNumber: int(),
-    changeSummary: str(),
-    approvedDate: ts(),
-    isPublished: bool(),
-    diffLineCount: int(),
-    ruleId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSeihoSanctionRecord = defineObject({
-  apiName: "SeihoSanctionRecord",
-  displayName: "Seiho Sanction Record",
-  pluralDisplayName: "Seiho Sanction Records",
-  description: "A disciplinary sanction imposed on a member organization for rule violations.",
-  primaryKeyPropertyApiName: "sanctionId",
-  titlePropertyApiName: "sanctionId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    sanctionId: str(),
-    sanctionType: str(),
-    imposedDate: ts(),
-    expiryDate: ts(),
-    violationCount: int(),
-    isAppealable: bool(),
-    memberId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkRuleImposesObligation = defineLink({
-  apiName: "ruleImposesObligation",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objSeihoRegulatoryRule,
+    object: objAssoc6511JpnSeihoSchemeEntry,
     metadata: {
-      apiName: "imposedObligations",
-      displayName: "imposedObligations",
-      pluralDisplayName: "imposedObligations",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSeihoComplianceObligation,
+    object: objAssoc6511JpnSeihoConceptNode,
     metadata: {
-      apiName: "sourceRule",
-      displayName: "sourceRule",
-      pluralDisplayName: "sourceRule",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "ruleId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkMemberSubjectToObligation = defineLink({
-  apiName: "memberSubjectToObligation",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objSeihoMemberOrganization,
+    object: objAssoc6511JpnSeihoConceptNode,
     metadata: {
-      apiName: "obligations",
-      displayName: "obligations",
-      pluralDisplayName: "obligations",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSeihoComplianceObligation,
+    object: objAssoc6511JpnSeihoCrosswalkEdge,
     metadata: {
-      apiName: "subjectMember",
-      displayName: "subjectMember",
-      pluralDisplayName: "subjectMember",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "memberId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkRuleHasRevision = defineLink({
-  apiName: "ruleHasRevision",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objSeihoRegulatoryRule,
+    object: objAssoc6511JpnSeihoSchemeEntry,
     metadata: {
-      apiName: "revisions",
-      displayName: "revisions",
-      pluralDisplayName: "revisions",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSeihoRuleRevision,
+    object: objAssoc6511JpnSeihoReceipt,
     metadata: {
-      apiName: "parentRule",
-      displayName: "parentRule",
-      pluralDisplayName: "parentRule",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "ruleId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkMemberReceivedSanction = defineLink({
-  apiName: "memberReceivedSanction",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "assoc6511JpnSeihoToRepositoryAnchor",
   one: {
-    object: objSeihoMemberOrganization,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "sanctions",
-      displayName: "sanctions",
-      pluralDisplayName: "sanctions",
+      apiName: "assoc6511JpnSeihoGovernedRecords",
+      displayName: "assoc6511JpnSeihoGovernedRecords",
+      pluralDisplayName: "assoc6511JpnSeihoGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSeihoSanctionRecord,
+    object: objAssoc6511JpnSeihoSchemeEntry,
     metadata: {
-      apiName: "sanctionedMember",
-      displayName: "sanctionedMember",
-      pluralDisplayName: "sanctionedMember",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "memberId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkAuditEventReferencesRule = defineLink({
-  apiName: "auditEventReferencesRule",
+export const linkToCanonicalParent = defineLink({
+  apiName: "assoc6511JpnSeihoToCanonicalParent",
   one: {
-    object: objSeihoAuditLedgerEntry,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "referencedRules",
-      displayName: "referencedRules",
-      pluralDisplayName: "referencedRules",
+      apiName: "assoc6511JpnSeihoSchemeItems",
+      displayName: "assoc6511JpnSeihoSchemeItems",
+      pluralDisplayName: "assoc6511JpnSeihoSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSeihoRegulatoryRule,
+    object: objAssoc6511JpnSeihoSchemeEntry,
     metadata: {
-      apiName: "auditEntry",
-      displayName: "auditEntry",
-      pluralDisplayName: "auditEntry",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "ledgerEntryId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionPublishRuleRevision = defineCreateObjectAction({
-  objectType: objSeihoRuleRevision,
-  apiName: "publish-rule-revision",
-  displayName: "Publish Rule Revision",
-  description: "Publishes an approved rule revision, making it the current effective version and creating an audit ledger entry.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objAssoc6511JpnSeihoSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ASSOC-6511-JPN-SEIHO scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    revisionId: reqStr(),
-    revisionNumber: reqInt(),
-    changeSummary: reqStr(),
-    approvedDate: reqTs(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -327,17 +363,17 @@ export const actionPublishRuleRevision = defineCreateObjectAction({
   },
 });
 
-export const actionFulfillComplianceObligation = defineCreateObjectAction({
-  objectType: objSeihoComplianceObligation,
-  apiName: "fulfill-compliance-obligation",
-  displayName: "Fulfill Compliance Obligation",
-  description: "Marks a compliance obligation as fulfilled and records the verification timestamp.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objAssoc6511JpnSeihoConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ASSOC-6511-JPN-SEIHO concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    obligationId: reqStr(),
-    obligationDescription: reqStr(),
-    deadlineDate: reqTs(),
-    isFulfilled: reqBool(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -346,55 +382,17 @@ export const actionFulfillComplianceObligation = defineCreateObjectAction({
   },
 });
 
-export const actionImposeMemberSanction = defineCreateObjectAction({
-  objectType: objSeihoSanctionRecord,
-  apiName: "impose-member-sanction",
-  displayName: "Impose Member Sanction",
-  description: "Creates a new sanction record against a member organization and updates their sanctioned status.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objAssoc6511JpnSeihoCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ASSOC-6511-JPN-SEIHO.",
   status: "active",
   parameterConfiguration: {
-    sanctionId: reqStr(),
-    sanctionType: reqStr(),
-    imposedDate: reqTs(),
-    expiryDate: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionSealAuditLedgerEntry = defineCreateObjectAction({
-  objectType: objSeihoAuditLedgerEntry,
-  apiName: "seal-audit-ledger-entry",
-  displayName: "Seal Audit Ledger Entry",
-  description: "Seals an audit ledger entry as immutable, computing and storing its verification hash.",
-  status: "active",
-  parameterConfiguration: {
-    ledgerEntryId: reqStr(),
-    eventTimestamp: reqTs(),
-    eventDescription: reqStr(),
-    actorId: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionDeactivateRegulatoryRule = defineCreateObjectAction({
-  objectType: objSeihoRegulatoryRule,
-  apiName: "deactivate-regulatory-rule",
-  displayName: "Deactivate Regulatory Rule",
-  description: "Deactivates a regulatory rule, marking it as no longer in force and logging the deactivation event.",
-  status: "active",
-  parameterConfiguration: {
-    ruleId: reqStr(),
-    ruleTitle: reqStr(),
-    ruleCategory: reqStr(),
-    effectiveDate: reqTs(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

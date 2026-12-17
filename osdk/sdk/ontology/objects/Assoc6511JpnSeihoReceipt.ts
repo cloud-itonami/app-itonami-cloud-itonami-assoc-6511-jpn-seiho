@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SeihoComplianceObligation } from './SeihoComplianceObligation.js';
-import type { SeihoSanctionRecord } from './SeihoSanctionRecord.js';
+import type { Assoc6511JpnSeihoSchemeEntry } from './Assoc6511JpnSeihoSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,33 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace SeihoMemberOrganization {
+export namespace Assoc6511JpnSeihoReceipt {
   export type PropertyKeys =
-    | 'complianceScore'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSanctioned'
-    | 'joinedDate'
-    | 'memberId'
-    | 'membershipTier'
-    | 'organizationName'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly obligations: SeihoComplianceObligation.ObjectSet;
-    readonly sanctions: SeihoSanctionRecord.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Assoc6511JpnSeihoSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ComplianceScore'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly complianceScore: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,33 +70,39 @@ export namespace SeihoMemberOrganization {
     /**
      *   property status: active
      *
-     *   display name: 'IsSanctioned'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isSanctioned: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'JoinedDate'
+     *   display name: 'ReceiptId'
      */
-    readonly joinedDate: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'MemberId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly memberId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MembershipTier'
+     *   display name: 'RootCid'
      */
-    readonly membershipTier: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OrganizationName'
+     *   display name: 'SchemeEntryId'
      */
-    readonly organizationName: $PropType['string'] | undefined;
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,38 +115,44 @@ export namespace SeihoMemberOrganization {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<SeihoMemberOrganization, SeihoMemberOrganization.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Assoc6511JpnSeihoReceipt, Assoc6511JpnSeihoReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SeihoMemberOrganization.Props = keyof SeihoMemberOrganization.Props,
-  > = $Osdk.Instance<SeihoMemberOrganization, OPTIONS, K>;
+    K extends keyof Assoc6511JpnSeihoReceipt.Props = keyof Assoc6511JpnSeihoReceipt.Props,
+  > = $Osdk.Instance<Assoc6511JpnSeihoReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SeihoMemberOrganization.Props = keyof SeihoMemberOrganization.Props,
+    K extends keyof Assoc6511JpnSeihoReceipt.Props = keyof Assoc6511JpnSeihoReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface SeihoMemberOrganization extends $ObjectTypeDefinition {
+export interface Assoc6511JpnSeihoReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'SeihoMemberOrganization';
-  primaryKeyApiName: 'memberId';
+  apiName: 'Assoc6511JpnSeihoReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: SeihoMemberOrganization.ObjectSet;
-    props: SeihoMemberOrganization.Props;
-    linksType: SeihoMemberOrganization.Links;
-    strictProps: SeihoMemberOrganization.StrictProps;
-    requiredProps: 'memberId';
-    apiName: 'SeihoMemberOrganization';
-    description: 'A life insurance company or entity that is a member of the Life Insurance Association of Japan.';
-    displayName: 'Seiho Member Organization';
+    objectSet: Assoc6511JpnSeihoReceipt.ObjectSet;
+    props: Assoc6511JpnSeihoReceipt.Props;
+    linksType: Assoc6511JpnSeihoReceipt.Links;
+    strictProps: Assoc6511JpnSeihoReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Assoc6511JpnSeihoReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ASSOC-6511-JPN-SEIHO.';
+    displayName: 'ASSOC-6511-JPN-SEIHO Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,25 +160,24 @@ export interface SeihoMemberOrganization extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      obligations: $ObjectMetadata.Link<SeihoComplianceObligation, true>;
-      sanctions: $ObjectMetadata.Link<SeihoSanctionRecord, true>;
+      schemeEntry: $ObjectMetadata.Link<Assoc6511JpnSeihoSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'memberId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ComplianceScore'
+       *   display name: 'CanonicalTargetId'
        */
-      complianceScore: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,33 +205,39 @@ export interface SeihoMemberOrganization extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSanctioned'
+       *   display name: 'OntologyVerificationState'
        */
-      isSanctioned: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'JoinedDate'
+       *   display name: 'ReceiptId'
        */
-      joinedDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MemberId'
+       *   display name: 'RepositoryAnchorId'
        */
-      memberId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MembershipTier'
+       *   display name: 'RootCid'
        */
-      membershipTier: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OrganizationName'
+       *   display name: 'SchemeEntryId'
        */
-      organizationName: $PropertyDef<'string', 'nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,22 +250,28 @@ export interface SeihoMemberOrganization extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.SeihoMemberOrganization';
+    rid: 'ri.Assoc6511JpnSeihoReceipt';
     status: 'ACTIVE';
-    titleProperty: 'memberId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const SeihoMemberOrganization = {
+export const Assoc6511JpnSeihoReceipt = {
   type: 'object',
-  apiName: 'SeihoMemberOrganization',
+  apiName: 'Assoc6511JpnSeihoReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'memberId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.SeihoMemberOrganization',
+    rid: 'ri.Assoc6511JpnSeihoReceipt',
   },
-} satisfies SeihoMemberOrganization & { internalDoNotUseMetadata: { rid: string } } as SeihoMemberOrganization;
+} satisfies Assoc6511JpnSeihoReceipt & { internalDoNotUseMetadata: { rid: string } } as Assoc6511JpnSeihoReceipt;
