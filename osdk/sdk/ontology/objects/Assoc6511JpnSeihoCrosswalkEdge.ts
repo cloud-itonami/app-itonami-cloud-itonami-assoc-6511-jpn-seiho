@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SeihoComplianceObligation } from './SeihoComplianceObligation.js';
-import type { SeihoRuleRevision } from './SeihoRuleRevision.js';
-import type { SeihoAuditLedgerEntry } from './SeihoAuditLedgerEntry.js';
+import type { Assoc6511JpnSeihoConceptNode } from './Assoc6511JpnSeihoConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace SeihoRegulatoryRule {
+export namespace Assoc6511JpnSeihoCrosswalkEdge {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
-    | 'effectiveDate'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'ledgerEntryId'
-    | 'revisionCount'
-    | 'ruleCategory'
-    | 'ruleId'
-    | 'ruleTitle'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly auditEntry: $SingleLinkAccessor<SeihoAuditLedgerEntry>;
-    readonly imposedObligations: SeihoComplianceObligation.ObjectSet;
-    readonly revisions: SeihoRuleRevision.ObjectSet;
+    readonly sourceConcept: $SingleLinkAccessor<Assoc6511JpnSeihoConceptNode>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,9 +58,9 @@ export namespace SeihoRegulatoryRule {
     /**
      *   property status: active
      *
-     *   display name: 'EffectiveDate'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly effectiveDate: $PropType['timestamp'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -73,39 +82,33 @@ export namespace SeihoRegulatoryRule {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'MappingRelation'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LedgerEntryId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly ledgerEntryId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RevisionCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly revisionCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleCategory'
+     *   display name: 'TargetConceptCode'
      */
-    readonly ruleCategory: $PropType['string'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleId'
+     *   display name: 'TargetSchemeCode'
      */
-    readonly ruleId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'RuleTitle'
-     */
-    readonly ruleTitle: $PropType['string'] | undefined;
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,35 +124,38 @@ export namespace SeihoRegulatoryRule {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<SeihoRegulatoryRule, SeihoRegulatoryRule.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<
+    Assoc6511JpnSeihoCrosswalkEdge,
+    Assoc6511JpnSeihoCrosswalkEdge.ObjectSet
+  > {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SeihoRegulatoryRule.Props = keyof SeihoRegulatoryRule.Props,
-  > = $Osdk.Instance<SeihoRegulatoryRule, OPTIONS, K>;
+    K extends keyof Assoc6511JpnSeihoCrosswalkEdge.Props = keyof Assoc6511JpnSeihoCrosswalkEdge.Props,
+  > = $Osdk.Instance<Assoc6511JpnSeihoCrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SeihoRegulatoryRule.Props = keyof SeihoRegulatoryRule.Props,
+    K extends keyof Assoc6511JpnSeihoCrosswalkEdge.Props = keyof Assoc6511JpnSeihoCrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface SeihoRegulatoryRule extends $ObjectTypeDefinition {
+export interface Assoc6511JpnSeihoCrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'SeihoRegulatoryRule';
-  primaryKeyApiName: 'ruleId';
+  apiName: 'Assoc6511JpnSeihoCrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: SeihoRegulatoryRule.ObjectSet;
-    props: SeihoRegulatoryRule.Props;
-    linksType: SeihoRegulatoryRule.Links;
-    strictProps: SeihoRegulatoryRule.StrictProps;
-    requiredProps: 'ruleId';
-    apiName: 'SeihoRegulatoryRule';
-    description: 'A self-regulatory rule published by the Life Insurance Association of Japan (LIAJ/Seiho) under ISIC 6511.';
-    displayName: 'Seiho Regulatory Rule';
+    objectSet: Assoc6511JpnSeihoCrosswalkEdge.ObjectSet;
+    props: Assoc6511JpnSeihoCrosswalkEdge.Props;
+    linksType: Assoc6511JpnSeihoCrosswalkEdge.Links;
+    strictProps: Assoc6511JpnSeihoCrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Assoc6511JpnSeihoCrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ASSOC-6511-JPN-SEIHO concepts to external registries.';
+    displayName: 'ASSOC-6511-JPN-SEIHO Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -157,20 +163,30 @@ export interface SeihoRegulatoryRule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      auditEntry: $ObjectMetadata.Link<SeihoAuditLedgerEntry, false>;
-      imposedObligations: $ObjectMetadata.Link<SeihoComplianceObligation, true>;
-      revisions: $ObjectMetadata.Link<SeihoRuleRevision, true>;
+      sourceConcept: $ObjectMetadata.Link<Assoc6511JpnSeihoConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'ruleId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,9 +196,9 @@ export interface SeihoRegulatoryRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EffectiveDate'
+       *   display name: 'CrosswalkEdgeId'
        */
-      effectiveDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,39 +220,33 @@ export interface SeihoRegulatoryRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'MappingRelation'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LedgerEntryId'
+       *   display name: 'OntologyVerificationState'
        */
-      ledgerEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RevisionCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      revisionCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleCategory'
+       *   display name: 'TargetConceptCode'
        */
-      ruleCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleId'
+       *   display name: 'TargetSchemeCode'
        */
-      ruleId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'RuleTitle'
-       */
-      ruleTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -250,21 +260,23 @@ export interface SeihoRegulatoryRule extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.SeihoRegulatoryRule';
+    rid: 'ri.Assoc6511JpnSeihoCrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'ruleId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const SeihoRegulatoryRule = {
+export const Assoc6511JpnSeihoCrosswalkEdge = {
   type: 'object',
-  apiName: 'SeihoRegulatoryRule',
+  apiName: 'Assoc6511JpnSeihoCrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'ruleId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.SeihoRegulatoryRule',
+    rid: 'ri.Assoc6511JpnSeihoCrosswalkEdge',
   },
-} satisfies SeihoRegulatoryRule & { internalDoNotUseMetadata: { rid: string } } as SeihoRegulatoryRule;
+} satisfies Assoc6511JpnSeihoCrosswalkEdge & {
+  internalDoNotUseMetadata: { rid: string };
+} as Assoc6511JpnSeihoCrosswalkEdge;
